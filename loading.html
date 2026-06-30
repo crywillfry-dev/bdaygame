@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loading...</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    -webkit-tap-highlight-color:transparent;
+}
+
+html,
+body{
+
+    width:100%;
+    height:100%;
+
+    overflow:hidden;
+
+    background:#000;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    font-family:Arial,sans-serif;
+
+}
+
+/* ---------- GAME CONTAINER ---------- */
+
+#game{
+
+    position:relative;
+
+    aspect-ratio:720/1280;
+
+    height:100vh;
+
+    max-width:100vw;
+
+    overflow:hidden;
+
+    background:#000;
+
+}
+
+/* If screen is wider than portrait */
+@media (min-aspect-ratio:720/1280){
+
+#game{
+
+height:100vh;
+
+width:auto;
+
+}
+
+}
+
+/* If screen is taller */
+@media (max-aspect-ratio:720/1280){
+
+#game{
+
+width:100vw;
+
+height:auto;
+
+}
+
+}
+
+/* ---------- BACKGROUND ---------- */
+
+#bg{
+
+position:absolute;
+
+inset:0;
+
+width:100%;
+height:100%;
+
+object-fit:fill;
+
+user-select:none;
+
+pointer-events:none;
+
+}
+
+/* ---------- GIFTS ---------- */
+
+.item{
+
+position:absolute;
+
+width:15.3%;
+
+animation:float 2.2s ease-in-out infinite;
+
+image-rendering:pixelated;
+
+}
+
+/* positions based on 720x1280 */
+
+#ribbon{
+
+left:9.7%;
+top:36.7%;
+
+}
+
+#box{
+
+left:42.6%;
+top:36.7%;
+
+}
+
+#lid{
+
+left:73.3%;
+top:36.7%;
+
+}
+
+#tag{
+
+left:25%;
+top:60.2%;
+
+}
+
+#bow{
+
+left:58.3%;
+top:62.5%;
+
+}
+
+@keyframes float{
+
+0%{
+
+transform:translateY(0);
+
+}
+
+50%{
+
+transform:translateY(-8px);
+
+}
+
+100%{
+
+transform:translateY(0);
+
+}
+
+}
+
+/* ---------- HEART ---------- */
+
+#loadingHeart{
+
+position:absolute;
+
+left:50%;
+
+bottom:4.8%;
+
+transform:translateX(-50%);
+
+width:8.5%;
+
+image-rendering:pixelated;
+
+}
+
+/* ---------- FADE ---------- */
+
+#fade{
+
+position:absolute;
+
+inset:0;
+
+background:black;
+
+opacity:0;
+
+pointer-events:none;
+
+transition:.5s;
+
+z-index:100;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="game">
+
+<img id="bg" src="loadingbg.png">
+
+<img id="ribbon" class="item" src="gift_ribbon.png">
+
+<img id="box" class="item" src="gift_box.png">
+
+<img id="lid" class="item" src="gift_lid.png">
+
+<img id="tag" class="item" src="gift_tag.png">
+
+<img id="bow" class="item" src="gift_magicbow.png">
+
+<img id="loadingHeart" src="heart1.png">
+
+<div id="fade"></div>
+
+<script>
+
+/* ===========================
+   HEART ANIMATION
+=========================== */
+
+const heartFrames = [
+    "heart1.png",
+    "heart2.png",
+    "heart3.png",
+    "heart4.png",
+    "heart5.png",
+    "heart6.png",
+    "heart7.png",
+    "heart8.png",
+    "heart9.png"
+];
+
+const loadingHeart = document.getElementById("loadingHeart");
+
+let frame = 0;
+
+function animateHeart(){
+
+    frame++;
+
+    if(frame >= heartFrames.length){
+
+        frame = 0;
+
+    }
+
+    loadingHeart.src = heartFrames[frame];
+
+}
+
+setInterval(animateHeart,100);
+
+
+/* ===========================
+   FLOAT ANIMATION OFFSET
+=========================== */
+
+const items = document.querySelectorAll(".item");
+
+items.forEach((item,index)=>{
+
+    item.style.animationDelay = `${index*0.25}s`;
+
+});
+
+
+/* ===========================
+   PRELOAD IMAGES
+=========================== */
+
+const preload = [
+
+"loadingbg.png",
+
+"gift_ribbon.png",
+"gift_box.png",
+"gift_lid.png",
+"gift_tag.png",
+"gift_magicbow.png",
+
+"heart1.png",
+"heart2.png",
+"heart3.png",
+"heart4.png",
+"heart5.png",
+"heart6.png",
+"heart7.png",
+"heart8.png",
+"heart9.png"
+
+];
+
+preload.forEach(src=>{
+
+    const img = new Image();
+
+    img.src = src;
+
+});
+
+
+/* ===========================
+   FADE OUT
+=========================== */
+
+setTimeout(()=>{
+
+    document.getElementById("fade").style.opacity="1";
+
+},4500);
+
+
+/* ===========================
+   REDIRECT
+=========================== */
+
+setTimeout(()=>{
+
+    window.location.href="adventure.html";
+
+},5000);
+
+</script>
+
+</div>
+
+</body>
+
+</html>

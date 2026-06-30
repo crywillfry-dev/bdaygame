@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Kuromi Birthday</title>
+<!-- Change to a theme-appropriate font -->
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue&display=swap" rel="stylesheet" />
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html,
+  body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Comic Neue', cursive; /* themed font */
+    touch-action: manipulation;
+  }
+
+  #game {
+    position: relative;
+    width: 720px;
+    height: 1280px;
+    overflow: hidden;
+    transform-origin: center center;
+    background: #000;
+  }
+
+  /* ---------- Layers ---------- */
+  #background {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+  }
+
+  #moon {
+    position: absolute;
+    left: 110px;
+    top: 70px;
+    width: 120px;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  #stars {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .star {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: url("intro_star.png");
+    background-size: contain;
+    background-repeat: no-repeat;
+    opacity: 0.2;
+  }
+
+  /* Removed cloud and tree styles */
+
+  #kuromi {
+    position: absolute;
+    left: 45px;
+    bottom: 290px; /* moved further up */
+    width: 250px; /* bigger size */
+    z-index: 6;
+    user-select: none;
+    pointer-events: none;
+    animation: idle 5s ease-in-out infinite;
+  }
+
+  #items {
+    position: absolute;
+    left: 250px;
+    bottom: 400px;
+    width: 380px;
+    height: 260px;
+    z-index: 7;
+    pointer-events: none;
+  }
+
+  .item {
+    position: absolute;
+    width: 120px;
+    opacity: 0;
+    transform: scale(0.5);
+  }
+
+  #dialogue {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    z-index: 8;
+    pointer-events: none;
+  }
+
+  #dialogueText {
+    position: absolute;
+    left: 125px;
+    bottom: 92px;
+    width: 480px;
+    height: 140px;
+    color: #6f4d92;
+    font-size: 25px; /* smaller font size for dialogue */
+    font-weight: bold;
+    line-height: 1;
+    white-space: pre-line;
+    z-index: 9;
+    user-select: none;
+    font-family: 'Comic Neue', cursive; /* matching theme font */
+  }
+
+  /* ---------- Animations ---------- */
+  @keyframes idle {
+    0% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-7px);
+    }
+    100% {
+      transform: translateY(0px);
+    }
+  }
+</style>
+</head>
+<body>
+<div id="game">
+  <img id="background" src="intro_background.png" />
+  <img id="moon" src="intro_moon.png" />
+  <div id="stars"></div>
+  <!-- Removed cloud and tree images -->
+  <img id="kuromi" src="superhappy_kuromi.png" />
+  <div id="items"></div>
+  <img id="dialogue" src="intro_dialogue.png" />
+  <div id="dialogueText"></div>
+</div>
+
+<script>
+const game = document.getElementById("game");
+
+function resize() {
+  const s = Math.min(
+    window.innerWidth / 720,
+    window.innerHeight / 1280
+  );
+  game.style.transform = `scale(${s})`;
+}
+resize();
+window.onresize = resize;
+
+const dialogueText = document.getElementById("dialogueText");
+const kuromi = document.getElementById("kuromi");
+
+let dialogueIndex = 0;
+let letterIndex = 0;
+let typing = false;
+let typingTimer;
+
+const dialogues = [
+  {
+    emotion: "superhappy_kuromi.png",
+    text: `Heyyy Kutuuuuuuu
+Happyyyyy Birthdayyyy!! 🎉❤️`,
+  },
+  {
+    emotion: "normal_kuromi.png",
+    text: `I was supposed to deliver
+a very special birthday gift...`,
+  },
+  {
+    emotion: "embarrassed_kuromi.png",
+    text: `But...
+I kinda...
+sorta...
+accidentally lost it... 🥺`,
+  },
+  {
+    emotion: "sad_kuromi.png",
+    text: `Please don't be mad...
+I didn't mean to lose it...
+(╥﹏╥)`,
+  },
+  {
+    emotion: "thinking_kuromi.png",
+    text: `The gift broke into
+five magical pieces!`,
+  },
+  {
+    emotion: "excited_kuromi.png",
+    text: `1.Ribbon...
+2.Gift Box...
+3.Gift Lid...
+4.Gift Tag...
+5.Magic Bow...`,
+  },
+  {
+    emotion: "normal_kuromi.png",
+    text: `If we collect all five...
+the present will become
+whole again!`,
+  },
+  {
+    emotion: "embarrassed_kuromi.png",
+    text: `Will you help me
+find them?
+🥺👉👈`,
+  },
+  {
+    emotion: "superhappy_kuromi.png",
+    text: `YAYYYYY!! ✨
+Let's go on a little
+birthday adventure together!........`,
+  },
+];
+
+function startDialogue() {
+  kuromi.src = dialogues[dialogueIndex].emotion;
+  dialogueText.innerHTML = "";
+  letterIndex = 0;
+  typing = true;
+  typeLetter();
+  // Check if dialogue is the last, then redirect
+  if (dialogueIndex === dialogues.length - 1) {
+    // After some delay, redirect
+    setTimeout(() => {
+      window.location.href = "loading.html";
+    }, 3000); // 2 seconds after last dialogue
+  }
+}
+
+function typeLetter() {
+  const current = dialogues[dialogueIndex].text;
+  if (letterIndex < current.length) {
+    dialogueText.innerHTML += current.charAt(letterIndex);
+    letterIndex++;
+    typingTimer = setTimeout(typeLetter, 35);
+  } else {
+    typing = false;
+  }
+}
+
+function finishDialogue() {
+  clearTimeout(typingTimer);
+  dialogueText.innerHTML = dialogues[dialogueIndex].text;
+  typing = false;
+}
+
+function nextDialogue() {
+  if (dialogueIndex < dialogues.length - 1) {
+    dialogueIndex++;
+    startDialogue();
+  }
+}
+
+document.body.addEventListener("click", () => {
+  if (typing) {
+    finishDialogue();
+  } else {
+    nextDialogue();
+  }
+});
+document.body.addEventListener("touchstart", () => {
+  if (typing) {
+    finishDialogue();
+  } else {
+    nextDialogue();
+  }
+});
+
+startDialogue();
+
+/* ---------- Moon Glow ---------- */
+let glow = 0;
+let direction = 1;
+function moonGlow() {
+  glow += direction * 0.2;
+  if (glow > 20) direction = -1;
+  if (glow < 5) direction = 1;
+  document.getElementById("moon").style.filter = `drop-shadow(0 0 ${glow}px white)`;
+  requestAnimationFrame(moonGlow);
+}
+moonGlow();
+
+/* ---------- Stars ---------- */
+const starLayer = document.getElementById("stars");
+for (let i = 0; i < 35; i++) {
+  const star = document.createElement("div");
+  star.className = "star";
+  star.style.left = Math.random() * 720 + "px";
+  star.style.top = Math.random() * 420 + "px";
+  star.style.opacity = Math.random();
+  star.style.transform = `scale(${0.5 + Math.random()})`;
+  starLayer.appendChild(star);
+}
+
+setInterval(() => {
+  document.querySelectorAll(".star").forEach((star) => {
+    star.style.opacity = 0.2 + Math.random() * 0.8;
+  });
+}, 500);
+
+/* ---------- Gift Items ---------- */
+const items = document.getElementById("items");
+const giftImages = [
+  "gift_ribbon.png",
+  "gift_box.png",
+  "gift_lid.png",
+  "gift_tag.png",
+  "gift_magicbow.png",
+];
+
+function showGiftItems() {
+  items.innerHTML = "";
+  giftImages.forEach((img, index) => {
+    setTimeout(() => {
+      const item = document.createElement("img");
+      item.src = img;
+      item.className = "item";
+      // Shift items more left and with more space
+      item.style.left = (20 + index * 130) + "px"; // more gap
+      item.style.top = Math.floor(index / 2) * 90 + "px";
+      items.appendChild(item);
+      setTimeout(() => {
+        item.style.transition = ".35s";
+        item.style.opacity = 1;
+        item.style.transform = "scale(1)";
+        sparkle(parseInt(item.style.left) + 60, parseInt(item.style.top) + 60);
+      }, 20);
+    }, index * 500);
+  });
+}
+
+/* ---------- Sparkles ---------- */
+function sparkle(x, y) {
+  const s = document.createElement("div");
+  s.innerHTML = "✨";
+  s.style.position = "absolute";
+  s.style.left = x + "px";
+  s.style.top = y + "px";
+  s.style.fontSize = "24px";
+  s.style.pointerEvents = "none";
+  s.style.transition = "1s";
+  document.querySelector("#items").appendChild(s);
+  requestAnimationFrame(() => {
+    s.style.transform = "translateY(-50px)";
+    s.style.opacity = "0";
+  });
+  setTimeout(() => {
+    s.remove();
+  }, 1000);
+}
+
+/* ---------- Prevent Scroll ---------- */
+document.addEventListener("touchmove", (e) => {
+  e.preventDefault();
+}, { passive: false });
+document.addEventListener("gesturestart", (e) => {
+  e.preventDefault();
+});
+</script>
+</body>
+</html>
